@@ -25,7 +25,7 @@ public struct SimilarRemover: Sendable {
         self.log = log
     }
 
-    public func moveToTrash(_ plan: [SimilarPlanItem]) async -> TrashOutcome {
+    @concurrent public func moveToTrash(_ plan: [SimilarPlanItem]) async -> TrashOutcome {
         var batch = TrashBatch(id: UUID(), date: Date(), entries: [])
         var failures: [ScanError] = []
 

@@ -188,7 +188,7 @@ public struct SimilarPhotoFinder<Analyzer: PhotoAnalyzing>: Sendable {
         self.concurrency = max(1, concurrency)
     }
 
-    public func find(in roots: [URL],
+    @concurrent public func find(in roots: [URL],
                      progress: @Sendable (SimilarProgress) -> Void = { _ in }) async throws -> SimilarScanResult {
         // 1. Listar imágenes (mismas exclusiones que la búsqueda de idénticos).
         let scanned = try FileScanner(options: ScanOptions(minimumSize: 1, includeHidden: options.includeHidden))

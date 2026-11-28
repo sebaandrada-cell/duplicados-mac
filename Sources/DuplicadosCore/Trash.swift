@@ -129,7 +129,7 @@ public struct DuplicateRemover: Sendable {
         self.log = log
     }
 
-    public func moveToTrash(_ plan: [(group: DuplicateGroup, keeper: FileRecord)]) async -> TrashOutcome {
+    @concurrent public func moveToTrash(_ plan: [(group: DuplicateGroup, keeper: FileRecord)]) async -> TrashOutcome {
         var batch = TrashBatch(id: UUID(), date: Date(), entries: [])
         var failures: [ScanError] = []
 
@@ -197,7 +197,7 @@ public struct DuplicateRemover: Sendable {
     }
 
     /// Devuelve a su sitio lo que siga en la Papelera. No pisa nada que ya exista en la ruta original.
-    public func restore(_ batchID: UUID) async -> [ScanError] {
+    @concurrent public func restore(_ batchID: UUID) async -> [ScanError] {
         var failures: [ScanError] = []
         let fm = FileManager.default
         do {
