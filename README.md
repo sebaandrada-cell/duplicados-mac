@@ -1,6 +1,6 @@
 # Duplicados
 
-Buscador de archivos duplicados para Mac. Eliges carpetas o discos, te enseña qué archivos están repetidos y cuánto espacio ocupan, y mueve las copias a la Papelera. Se puede deshacer.
+Buscador de archivos duplicados y fotos parecidas para Mac. Eliges carpetas o discos, te enseña qué está repetido y cuánto ocupa, y mueve las copias a la Papelera. Se puede deshacer.
 
 Funciona sin conexión: no sube nada a ningún sitio, no tiene cuentas, anuncios ni telemetría.
 
@@ -13,11 +13,13 @@ Funciona sin conexión: no sube nada a ningún sitio, no tiene cuentas, anuncios
 - Encuentra archivos **idénticos byte a byte**. Compara por tamaño, luego el inicio de cada archivo y por último el contenido completo (SHA-256). No se fía del nombre ni de la fecha.
 - Enseña cada grupo con miniaturas, ruta, fechas y el espacio que liberarías.
 - Marca qué copia se queda: la más antigua, la de ruta más corta o la que esté en la carpeta que elijas. Puedes cambiarla en cada grupo.
+- **Fotos parecidas** (pestaña aparte): ráfagas, copias reducidas o recomprimidas (por ejemplo, las que reenvía WhatsApp) y la misma foto en otro formato. Las analiza Vision, de Apple, en tu Mac. Un deslizador regula cuánto se tienen que parecer. Propone conservar la de más resolución, pero **ninguna foto viene marcada**: tú eliges cuáles van a la Papelera.
 - **Mueve a la Papelera, nunca borra.** Guarda un registro, y desde el Historial puedes deshacer o restaurar.
 
 ## Para no perder nada
 
 - Justo antes de mover, vuelve a leer el archivo que se queda y cada copia. Si algo cambió desde la búsqueda, no lo toca.
+- En las fotos parecidas, la foto RAW y su JPEG de la misma cámara no se tratan como copias.
 - No entra en fototecas de Fotos (`.photoslibrary`). Para esas fotos usa el álbum «Duplicados» de la app Fotos.
 - No entra en paquetes (`.app`, bibliotecas de iMovie o Final Cut) ni en carpetas del sistema.
 - Detecta enlaces duros y clones de APFS, que no ocupan espacio extra, para no prometer un ahorro que no existe.
@@ -69,9 +71,11 @@ Swift 6, SwiftUI y Swift Package Manager, sin dependencias externas.
 
 El registro de lo movido está en `~/Library/Application Support/Duplicados/registro.json`.
 
-## Pendiente
+## Límites conocidos
 
-- Fotos parecidas (ráfagas, redimensionadas, recomprimidas) con Vision, siempre en local.
+- Las fotos recortadas cambian de forma y no salen como parecidas.
+- Los RAW de cámaras muy nuevas pueden no abrirse hasta que macOS las admita; salen como «sin leer».
+- El umbral por defecto (0,35) se midió con fotos reales de catálogo en macOS 27. Con tus fotos puede convenir moverlo.
 
 ## Contribuir
 
@@ -84,6 +88,7 @@ Los issues y pull requests son bienvenidos. Si tocas la parte que mueve o restau
 **Duplicados** finds duplicate files on your Mac and moves the extra copies to the Trash, with undo. Everything runs locally: no network, no accounts, no telemetry.
 
 - Matches files that are identical byte for byte (size, then the first 64 KB, then a full SHA-256).
+- A separate tab finds similar photos (bursts, resized or recompressed copies, other formats) with Apple's Vision, on device. Nothing is pre-selected for the Trash.
 - Never deletes: it moves to the Trash and keeps a log you can undo or restore from.
 - Re-reads the file you keep and each copy right before moving anything.
 - Skips Photos libraries, app bundles, other packages and system folders. Hard links and APFS clones are not counted as reclaimable space.

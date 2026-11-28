@@ -28,6 +28,22 @@ public struct TrashEntry: Codable, Sendable, Hashable {
     public let hash: String
     public let keeperPath: String
     public var restored: Bool
+    /// `nil` en registros anteriores a la fase 4: idénticos.
+    public var kind: Kind?
+
+    public enum Kind: String, Codable, Sendable { case exact, similar }
+
+    public init(originalPath: String, trashedPath: String, size: Int64, freed: Int64, hash: String,
+                keeperPath: String, restored: Bool, kind: Kind? = nil) {
+        self.originalPath = originalPath
+        self.trashedPath = trashedPath
+        self.size = size
+        self.freed = freed
+        self.hash = hash
+        self.keeperPath = keeperPath
+        self.restored = restored
+        self.kind = kind
+    }
 }
 
 public struct TrashBatch: Codable, Sendable, Identifiable, Hashable {
