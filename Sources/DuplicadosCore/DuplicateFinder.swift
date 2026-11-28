@@ -11,7 +11,7 @@ public struct DuplicateFinder: Sendable {
         self.concurrency = max(1, concurrency)
     }
 
-    public func find(in roots: [URL],
+    @concurrent public func find(in roots: [URL],
                      progress: @Sendable (ScanProgress) -> Void = { _ in }) async throws -> ScanResult {
         // 1. Listar
         let scanned = try FileScanner(options: options).scan(roots: roots) { count, path in

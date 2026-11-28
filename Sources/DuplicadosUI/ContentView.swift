@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 
 public struct ContentView: View {
     @State private var model = ScanModel()
+    @State private var similar = SimilarModel()
+    @State private var mode: SearchMode = .exact
     @State private var showHistory = false
     private let initialFolders: [URL]
 
@@ -16,18 +18,31 @@ public struct ContentView: View {
 
     public var body: some View {
         NavigationSplitView {
-            SidebarView(model: model)
+            SidebarView(model: model, similar: similar, mode: mode)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 300, max: 400)
         } detail: {
-            switch model.state {
-            case .idle: IdleView(model: model)
-            case .scanning: ScanningView(model: model)
-            case .finished: ResultsView(model: model)
+            switch mode {
+            case .exact:
+                switch model.state {
+                case .idle: IdleView(model: model)
+                case .scanning: ScanningView(model: model)
+                case .finished: ResultsView(model: model)
+                }
+            case .similar:
+                SimilarDetailView(model: similar, hasFolders: !model.folders.isEmpty)
             }
         }
         .frame(minWidth: 900, minHeight: 560)
         .onAppear { if model.folders.isEmpty, !initialFolders.isEmpty { model.add(initialFolders) } }
+        .onChange(of: model.folders) { similar.reset() }
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Buscar", selection: $mode) {
+                    ForEach(SearchMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .help("Idénticos: mismo contenido byte a byte. Parecidas: fotos que se ven casi iguales.")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button("Historial", systemImage: "clock.arrow.circlepath") {
                     model.reloadHistory()
@@ -40,11 +55,24 @@ public struct ContentView: View {
     }
 }
 
+enum SearchMode: String, CaseIterable, Identifiable {
+    case exact, similar
+    var id: String { rawValue }
+    var title: String { self == .exact ? "Idénticos" : "Fotos parecidas" }
+}
+
 // MARK: - Barra lateral
 
 struct SidebarView: View {
     @Bindable var model: ScanModel
+    @Bindable var similar: SimilarModel
+    let mode: SearchMode
     @State private var dropTargeted = false
+
+    /// Algo en marcha en cualquiera de las dos búsquedas: no se cambian carpetas ni opciones.
+    private var busy: Bool {
+        model.state == .scanning || model.isTrashing || similar.state == .scanning || similar.isTrashing
+    }
 
     private let sizeOptions: [(String, Int64)] = [
         ("Todos", 1), ("100 KB", 100 << 10), ("1 MB", 1 << 20), ("10 MB", 10 << 20), ("100 MB", 100 << 20),
@@ -69,11 +97,11 @@ struct SidebarView: View {
                             .buttonStyle(.borderless).foregroundStyle(.secondary)
                             .help("Quitar")
                             .accessibilityLabel("Quitar \(url.lastPathComponent)")
-                            .disabled(model.state == .scanning || model.isTrashing)
+                            .disabled(busy)
                     }
                 }
                 Button("Añadir carpeta…", systemImage: "plus") { chooseFolders() }
-                    .disabled(model.state == .scanning || model.isTrashing)
+                    .disabled(busy)
             }
 
             Section("Opciones") {
@@ -84,8 +112,18 @@ struct SidebarView: View {
                 Toggle("Disco lento (mecánico o de red)", isOn: $model.slowDisk)
                     .help("Lee un archivo cada vez. Más lento en SSD, más rápido en discos de platos.")
             }
-            .disabled(model.state == .scanning || model.isTrashing)
+            .disabled(busy)
 
+            if mode == .similar {
+                Section("Qué foto se queda") {
+                    Picker("Regla", selection: $similar.keeperRule) {
+                        Text("La de mayor resolución").tag(SimilarKeeperRule.highestResolution)
+                        Text("La más antigua").tag(SimilarKeeperRule.oldest)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.radioGroup)
+                }
+            } else {
             Section("Qué archivo se queda") {
                 Picker("Regla", selection: $model.rule) {
                     ForEach(KeeperRule.allCases) { Text($0.title).tag($0) }
@@ -102,18 +140,32 @@ struct SidebarView: View {
                     }
                 }
             }
+            }
 
             Section {
-                if model.state == .scanning {
+                if mode == .exact && model.state == .scanning {
                     Button("Cancelar", role: .cancel) { model.cancel() }
                         .frame(maxWidth: .infinity)
+                } else if mode == .similar && similar.state == .scanning {
+                    Button("Cancelar", role: .cancel) { similar.cancel() }
+                        .frame(maxWidth: .infinity)
                 } else {
-                    Button { model.start() } label: {
-                        Label("Buscar duplicados", systemImage: "magnifyingglass").frame(maxWidth: .infinity)
+                    Button {
+                        if mode == .exact {
+                            model.start()
+                        } else {
+                            similar.includeHidden = model.includeHidden
+                            similar.slowDisk = model.slowDisk
+                            similar.start(folders: model.folders)
+                        }
+                    } label: {
+                        Label(mode == .exact ? "Buscar duplicados" : "Buscar fotos parecidas",
+                              systemImage: mode == .exact ? "magnifyingglass" : "photo.stack")
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.return, modifiers: .command)
-                    .disabled(model.folders.isEmpty || model.isTrashing)
+                    .disabled(model.folders.isEmpty || busy)
                 }
             }
         }
@@ -125,7 +177,7 @@ struct SidebarView: View {
         }
         .dropDestination(for: URL.self) { urls, _ in
             let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
-            guard !folders.isEmpty, model.state != .scanning, !model.isTrashing else { return false }
+            guard !folders.isEmpty, !busy else { return false }
             model.add(folders)
             return true
         } isTargeted: { dropTargeted = $0 }
