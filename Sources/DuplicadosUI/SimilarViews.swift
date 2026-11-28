@@ -14,20 +14,28 @@ struct SimilarDetailView: View {
             ContentUnavailableView {
                 Label("Busca fotos parecidas", systemImage: "photo.stack")
             } description: {
-                Text("""
-                Ráfagas, copias redimensionadas o recomprimidas, la misma foto en otro formato. \
-                Se analizan en este Mac con Vision. \(hasFolders ? "Pulsa Buscar fotos parecidas (⌘↩)." : "Añade carpetas a la izquierda.") \
-                No se marca nada para la Papelera hasta que tú lo elijas.
-                """)
+                if hasFolders {
+                    Text("""
+                    Ráfagas, copias redimensionadas o recomprimidas, la misma foto en otro formato. \
+                    Se analizan en este Mac con Vision. Pulsa Buscar fotos parecidas (⌘↩). \
+                    No se marca nada para la Papelera hasta que tú lo elijas.
+                    """)
+                } else {
+                    Text("""
+                    Ráfagas, copias redimensionadas o recomprimidas, la misma foto en otro formato. \
+                    Se analizan en este Mac con Vision. Añade carpetas a la izquierda. \
+                    No se marca nada para la Papelera hasta que tú lo elijas.
+                    """)
+                }
             }
         case .scanning:
             VStack(spacing: 14) {
                 if let p = model.progress, p.total > 0 {
                     ProgressView(value: Double(p.processed), total: Double(p.total)).frame(maxWidth: 420)
-                    Text("\(p.phase.rawValue): \(p.processed) de \(p.total)")
+                    Text("\(p.phase.title): \(p.processed) de \(p.total)")
                 } else {
                     ProgressView().controlSize(.large)
-                    Text(model.progress.map { "\($0.phase.rawValue): \($0.processed)" } ?? "Empezando…")
+                    if let p = model.progress { Text("\(p.phase.title): \(p.processed)") } else { Text("Empezando…") }
                 }
                 Button("Cancelar") { model.cancel() }.keyboardShortcut(.cancelAction)
             }
@@ -75,7 +83,7 @@ struct SimilarResultsView: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("\(groups.count)").font(.title3.weight(.semibold)).monospacedDigit()
-                Text(groups.count == 1 ? "grupo" : "grupos").font(.caption).foregroundStyle(.secondary)
+                (groups.count == 1 ? Text("grupo") : Text("grupos")).font(.caption).foregroundStyle(.secondary)
             }
             .frame(minWidth: 50, alignment: .leading)
             Text("Casi idénticas").font(.caption).foregroundStyle(.secondary)
@@ -117,7 +125,7 @@ struct SimilarResultsView: View {
                 .disabled(model.trashCount == 0 || model.isTrashing)
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
-        .confirmationDialog("¿Mover \(model.trashCount) \(model.trashCount == 1 ? "foto" : "fotos") a la Papelera?",
+        .confirmationDialog(model.trashCount == 1 ? Text("¿Mover 1 foto a la Papelera?") : Text("¿Mover \(model.trashCount) fotos a la Papelera?"),
                             isPresented: $confirming) {
             Button("Mover a la Papelera", role: .destructive) { model.startTrash() }
             Button("Cancelar", role: .cancel) {}
@@ -125,9 +133,10 @@ struct SimilarResultsView: View {
             Text("""
             Son fotos parecidas, no idénticas: lo que tengan de distinto (encuadre, nitidez, metadatos) \
             se va con ellas. Antes de mover se comprueba que ninguna ha cambiado desde el análisis. \
-            Podrás deshacerlo o restaurarlas desde el Historial.\(model.trashTouchesCloud
-                ? "\n\nAtención: hay fotos en iCloud Drive u otra carpeta sincronizada. Al moverlas se quitan también de tus otros dispositivos." : "")
-            """)
+            Podrás deshacerlo o restaurarlas desde el Historial.
+            """) + (model.trashTouchesCloud
+                ? Text("\n\nAtención: hay fotos en iCloud Drive u otra carpeta sincronizada. Al moverlas se quitan también de tus otros dispositivos.")
+                : Text(verbatim: ""))
         }
     }
 }
@@ -190,7 +199,13 @@ struct SimilarPhotoRow: View {
                     Text(photo.record.url.lastPathComponent).fontWeight(isKeeper ? .semibold : .regular)
                     if isKeeper { Badge(text: "SE QUEDA", color: .green) }
                 }
-                Text("\(photo.info.pixelWidth) × \(photo.info.pixelHeight) · \(Format.bytes(photo.record.size))\(photo.info.captureDate.map { " · tomada \(Format.date($0))" } ?? "")")
+                Group {
+                    if let date = photo.info.captureDate {
+                        Text("\(photo.info.pixelWidth) × \(photo.info.pixelHeight) · \(Format.bytes(photo.record.size)) · tomada \(Format.date(date))")
+                    } else {
+                        Text("\(photo.info.pixelWidth) × \(photo.info.pixelHeight) · \(Format.bytes(photo.record.size))")
+                    }
+                }
                     .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                 Text(Format.path(photo.record.url.deletingLastPathComponent().path))
                     .font(.caption).foregroundStyle(.secondary)
@@ -217,11 +232,15 @@ struct SimilarBanner: View {
         HStack(spacing: 10) {
             if let batch = model.lastBatch {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                Text("\(batch.entries.count) \(batch.entries.count == 1 ? "foto movida" : "fotos movidas") a la Papelera (\(Format.bytes(batch.freedBytes))). El espacio se libera al vaciarla.")
+                (batch.entries.count == 1
+                    ? Text("1 foto movida a la Papelera (\(Format.bytes(batch.freedBytes))). El espacio se libera al vaciarla.")
+                    : Text("\(batch.entries.count) fotos movidas a la Papelera (\(Format.bytes(batch.freedBytes))). El espacio se libera al vaciarla."))
                     .lineLimit(2)
             } else if let n = model.restoredCount, n > 0 {
                 Image(systemName: "arrow.uturn.backward.circle.fill").foregroundStyle(.blue)
-                Text("\(n) \(n == 1 ? "foto devuelta" : "fotos devueltas") a su carpeta. Vuelve a buscar para verlas en la lista.")
+                n == 1
+                    ? Text("1 foto devuelta a su carpeta. Vuelve a buscar para verla en la lista.")
+                    : Text("\(n) fotos devueltas a su carpeta. Vuelve a buscar para verlas en la lista.")
             } else {
                 Image(systemName: "info.circle").foregroundStyle(.secondary)
                 Text("No se ha movido ni restaurado nada.")

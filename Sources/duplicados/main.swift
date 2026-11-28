@@ -67,7 +67,7 @@ let start = Date()
 let result = try await DuplicateFinder(options: options, concurrency: threads).find(in: roots) { p in
     guard isTTY else { return }
     let count = p.total > 0 ? "\(p.processed)/\(p.total)" : "\(p.processed)"
-    FileHandle.standardError.write(Data("\r\u{1B}[K\(p.phase.rawValue): \(count)".utf8))
+    FileHandle.standardError.write(Data("\r\u{1B}[K\(p.phase.title): \(count)".utf8))
 }
 if isTTY { FileHandle.standardError.write(Data("\r\u{1B}[K".utf8)) }
 

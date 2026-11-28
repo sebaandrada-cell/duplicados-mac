@@ -17,6 +17,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Duplicados"
 [[ -f Resources/AppIcon.icns ]] || xcrun swift tools/make-icon.swift Resources
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# Idiomas: inglés por defecto, español si el Mac (o la app, en Ajustes) está en español.
+for l in Resources/*.lproj; do cp -R "$l" "$APP/Contents/Resources/"; done
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -33,8 +35,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>CFBundleDevelopmentRegion</key><string>es</string>
-  <key>NSHumanReadableCopyright</key><string>© 2026 Sebastian Andrada · Licencia MIT</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>es</string></array>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Sebastian Andrada · MIT License</string>
 </dict>
 </plist>
 PLIST

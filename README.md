@@ -1,66 +1,68 @@
 # Duplicados
 
-Buscador de archivos duplicados y fotos parecidas para Mac. Eliges carpetas o discos, te enseña qué está repetido y cuánto ocupa, y mueve las copias a la Papelera. Se puede deshacer.
+A duplicate file and similar photo finder for the Mac. Pick folders or disks, see what is repeated and how much space it takes, and move the extra copies to the Trash. Everything can be undone.
 
-Funciona sin conexión: no sube nada a ningún sitio, no tiene cuentas, anuncios ni telemetría.
+It works offline: nothing is uploaded anywhere, and there are no accounts, ads or telemetry.
 
-![Icono](Resources/AppIcon-1024.png)
+![Icon](Resources/AppIcon-1024.png)
 
-*English below.*
+**English** · [Español](README.es.md)
 
-## Qué hace
+## What it does
 
-- Encuentra archivos **idénticos byte a byte**. Compara por tamaño, luego el inicio de cada archivo y por último el contenido completo (SHA-256). No se fía del nombre ni de la fecha.
-- Enseña cada grupo con miniaturas, ruta, fechas y el espacio que liberarías.
-- Marca qué copia se queda: la más antigua, la de ruta más corta o la que esté en la carpeta que elijas. Puedes cambiarla en cada grupo.
-- **Fotos parecidas** (pestaña aparte): ráfagas, copias reducidas o recomprimidas (por ejemplo, las que reenvía WhatsApp) y la misma foto en otro formato. Las analiza Vision, de Apple, en tu Mac. Un deslizador regula cuánto se tienen que parecer. Propone conservar la de más resolución, pero **ninguna foto viene marcada**: tú eliges cuáles van a la Papelera.
-- **Mueve a la Papelera, nunca borra.** Guarda un registro, y desde el Historial puedes deshacer o restaurar.
+- Finds files that are **identical byte for byte**. It compares size first, then the beginning of each file, and finally the full contents (SHA-256). File names and dates are never trusted.
+- Shows each group with thumbnails, paths, dates and the space you would get back.
+- Picks which copy to keep: the oldest, the one with the shortest path, or the one in a folder you choose. You can change it in any group.
+- **Similar photos** (separate tab): bursts, resized or recompressed copies (like the ones WhatsApp sends back to you) and the same photo in another format. Apple's Vision compares them on your Mac. A slider sets how close they have to be. It suggests keeping the highest resolution one, but **no photo is marked for you**: you choose which ones go to the Trash.
+- **Moves to the Trash, never deletes.** It keeps a log, and you can undo or restore from History.
 
-## Para no perder nada
+## So you don't lose anything
 
-- Justo antes de mover, vuelve a leer el archivo que se queda y cada copia. Si algo cambió desde la búsqueda, no lo toca.
-- En las fotos parecidas, la foto RAW y su JPEG de la misma cámara no se tratan como copias.
-- No entra en fototecas de Fotos (`.photoslibrary`). Para esas fotos usa el álbum «Duplicados» de la app Fotos.
-- No entra en paquetes (`.app`, bibliotecas de iMovie o Final Cut) ni en carpetas del sistema.
-- Detecta enlaces duros y clones de APFS, que no ocupan espacio extra, para no prometer un ahorro que no existe.
-- Avisa si hay archivos en iCloud Drive u otras carpetas sincronizadas: al moverlos a la Papelera desaparecen también de tus otros dispositivos.
-- En discos sin Papelera (de red, de solo lectura o NTFS) no mueve nada y te lo dice.
+- Right before moving, it re-reads the file you keep and each copy. If anything changed since the search, it leaves it alone.
+- In similar photos, a RAW file and the JPEG the camera made with it are not treated as copies.
+- It doesn't go inside Photos libraries (`.photoslibrary`). For those photos, use the Duplicates album in the Photos app.
+- It doesn't go inside packages (`.app`, iMovie or Final Cut libraries) or system folders.
+- It detects hard links and APFS clones, which take no extra space, so it doesn't promise savings that don't exist.
+- It warns you about files in iCloud Drive or other synced folders: moving them to the Trash removes them from your other devices too.
+- On disks without a Trash (network, read-only or NTFS), it moves nothing and tells you.
 
-Aun así, ten una copia de seguridad. El software se ofrece tal cual, sin garantía (ver [LICENSE](LICENSE)).
+Keep a backup anyway. The software is provided as is, without warranty (see [LICENSE](LICENSE)).
 
-## Instalar
+## Install
 
-Funciona en macOS 15 o posterior, en Macs con Apple Silicon e Intel. Hay dos formas, las dos gratis.
+Works on macOS 15 or later, on Apple Silicon and Intel Macs. There are two ways, both free.
 
-### Opción A: descargar la app
+The app is in English, or in Spanish if your Mac is set to Spanish. To change it for this app only: **System Settings → General → Language & Region → Applications**, add Duplicados and pick a language.
 
-1. Ve a [Releases](../../releases) y descarga `Duplicados-vX.Y.Z.zip`.
-2. Descomprímelo y arrastra **Duplicados** a Aplicaciones.
-3. Ábrela. macOS dirá que no puede comprobar el desarrollador y no la abrirá. Es normal: es un proyecto gratuito y no paga la cuota anual de Apple para firmar apps. Para abrirla:
-   1. Pulsa **Hecho** en el aviso (no «Trasladar a la Papelera»).
-   2. Abre **Ajustes del Sistema → Privacidad y seguridad**.
-   3. Baja hasta la sección **Seguridad**. Verás «Se ha bloqueado el uso de "Duplicados"…». Pulsa **Abrir igualmente**.
-   4. Confirma con tu contraseña o Touch ID y vuelve a pulsar **Abrir igualmente**.
+### Option A: download the app
 
-   Solo se hace una vez. Las siguientes se abre con doble clic. Si el botón no aparece, abre la app otra vez y vuelve a Ajustes: el mensaje dura una hora.
+1. Go to [Releases](../../releases) and download `Duplicados-vX.Y.Z.zip`.
+2. Unzip it and drag **Duplicados** to Applications.
+3. Open it. macOS will say it can't verify the developer and won't open it. That's expected: this is a free project and doesn't pay Apple's yearly fee to sign apps. To open it:
+   1. Click **Done** in the warning (not "Move to Trash").
+   2. Open **System Settings → Privacy & Security**.
+   3. Scroll down to **Security**. You'll see a message saying "Duplicados" was blocked. Click **Open Anyway**.
+   4. Confirm with your password or Touch ID and click **Open Anyway** again.
 
-   Si te manejas con la Terminal, puedes quitar la marca de descarga directamente:
+   You only do this once. After that it opens with a double click. If the button isn't there, open the app again and go back to Settings: the message lasts about an hour.
+
+   If you're comfortable with Terminal, you can remove the download flag directly:
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Duplicados.app
    ```
 
-4. La primera vez que busques en Escritorio, Documentos, Descargas o un disco externo, macOS te pedirá permiso. Mientras el aviso esté abierto, la búsqueda espera.
+4. The first time you search Desktop, Documents, Downloads or an external disk, macOS will ask for permission. While that prompt is open, the search waits.
 
-Cada versión publica también su SHA-256 para que puedas comprobar el zip:
+Each release also publishes its SHA-256 so you can check the zip:
 
 ```bash
 shasum -a 256 ~/Downloads/Duplicados-vX.Y.Z.zip
 ```
 
-### Opción B: compilarla en tu Mac, sin aviso
+### Option B: build it on your Mac, no warning
 
-Una app compilada en tu propio Mac no lleva la marca de «descargada de internet», así que se abre sin el aviso. También es la forma de no tener que fiarte de un binario ajeno. Necesitas **Xcode** (gratis en la Mac App Store, unos 10 GB). Ábrelo una vez para que termine de instalarse.
+An app built on your own Mac doesn't carry the "downloaded from the internet" flag, so it opens without the warning. It's also the way to avoid trusting someone else's binary. You need **Xcode** (free on the Mac App Store, about 10 GB). Open it once so it finishes installing.
 
 ```bash
 git clone https://github.com/sebaandrada-cell/duplicados-mac.git ~/duplicados-mac
@@ -70,15 +72,15 @@ git clone https://github.com/sebaandrada-cell/duplicados-mac.git ~/duplicados-ma
 ~/duplicados-mac/scripts/instalar.sh
 ```
 
-Compila la app (unos minutos la primera vez) y la deja en Aplicaciones. Para pasar también las pruebas: `PRUEBAS=1 ~/duplicados-mac/scripts/instalar.sh`.
+It builds the app (a few minutes the first time) and puts it in Applications. To run the tests first: `PRUEBAS=1 ~/duplicados-mac/scripts/instalar.sh`.
 
-Para actualizar a una versión nueva:
+To update to a new version:
 
 ```bash
 git -C ~/duplicados-mac pull && ~/duplicados-mac/scripts/instalar.sh
 ```
 
-## Compilar para desarrollar
+## Build for development
 
 ```bash
 ./scripts/test.sh
@@ -86,50 +88,32 @@ git -C ~/duplicados-mac pull && ~/duplicados-mac/scripts/instalar.sh
 open build/Duplicados.app
 ```
 
-También hay una herramienta de terminal que solo lee y no mueve nada:
+There's also a command-line tool that only reads and never moves anything:
 
 ```bash
 swift build -c release
 .build/release/duplicados ~/Downloads --min 1M
 ```
 
-## Cómo está hecho
+## How it's made
 
-Swift 6, SwiftUI y Swift Package Manager, sin dependencias externas.
+Swift 6, SwiftUI and Swift Package Manager, with no external dependencies. The code, comments and commits are in Spanish.
 
-- `Sources/DuplicadosCore`: búsqueda, hashes, regla de qué se queda, Papelera y registro.
-- `Sources/DuplicadosUI`: la ventana.
-- `Sources/duplicados`: la herramienta de terminal.
-- `Tests`: pruebas con Swift Testing, con una Papelera falsa en una carpeta temporal.
+- `Sources/DuplicadosCore`: search, hashes, the keep rule, Trash and log.
+- `Sources/DuplicadosUI`: the window.
+- `Sources/duplicados`: the command-line tool.
+- `Tests`: Swift Testing tests, using a fake Trash in a temporary folder.
+- `tools/traducciones_en.py`: English translations. `./scripts/comprobar-traducciones.sh` fails if any text is missing.
 
-El registro de lo movido está en `~/Library/Application Support/Duplicados/registro.json`.
+The log of moved files is at `~/Library/Application Support/Duplicados/registro.json`.
 
-## Límites conocidos
+## Known limits
 
-- Las fotos recortadas cambian de forma y no salen como parecidas.
-- Los RAW de cámaras muy nuevas pueden no abrirse hasta que macOS las admita; salen como «sin leer».
-- El umbral por defecto (0,35) se midió con fotos reales de catálogo en macOS 27. Con tus fotos puede convenir moverlo.
+- The command-line tool is only in Spanish.
+- Cropped photos change shape and don't show up as similar.
+- RAW files from very new cameras may not open until macOS supports them; they show up as unreadable.
+- The default threshold (0.35) was measured with real stock photos on macOS 27. With your photos you may want to move it.
 
-## Contribuir
+## Contributing
 
-Los issues y pull requests son bienvenidos. Si tocas la parte que mueve o restaura archivos, añade una prueba que falle sin tu cambio.
-
----
-
-## English
-
-**Duplicados** finds duplicate files on your Mac and moves the extra copies to the Trash, with undo. Everything runs locally: no network, no accounts, no telemetry.
-
-- Matches files that are identical byte for byte (size, then the first 64 KB, then a full SHA-256).
-- A separate tab finds similar photos (bursts, resized or recompressed copies, other formats) with Apple's Vision, on device. Nothing is pre-selected for the Trash.
-- Never deletes: it moves to the Trash and keeps a log you can undo or restore from.
-- Re-reads the file you keep and each copy right before moving anything.
-- Skips Photos libraries, app bundles, other packages and system folders. Hard links and APFS clones are not counted as reclaimable space.
-
-**Download:** grab the zip from [Releases](../../releases). The app is free and not notarized, so the first time macOS blocks it: go to *System Settings → Privacy & Security*, scroll to *Security* and click *Open Anyway* (or run `xattr -dr com.apple.quarantine /Applications/Duplicados.app`).
-
-**Build it yourself, no warning:** with Xcode installed, `git clone https://github.com/sebaandrada-cell/duplicados-mac.git ~/duplicados-mac && ~/duplicados-mac/scripts/instalar.sh` builds the app locally and copies it to Applications. Locally built apps are not quarantined, so they open without the Gatekeeper prompt.
-
-Requires macOS 15 or later, Apple Silicon or Intel. The interface is in Spanish.
-
-MIT licensed. Provided as is, without warranty. Keep a backup.
+Issues and pull requests are welcome. If you change the code that moves or restores files, add a test that fails without your change. If you add or change interface text, add its English version to `tools/traducciones_en.py` and run `python3 tools/traducciones_en.py`.

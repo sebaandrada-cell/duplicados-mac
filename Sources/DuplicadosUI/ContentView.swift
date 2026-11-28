@@ -58,7 +58,7 @@ public struct ContentView: View {
 enum SearchMode: String, CaseIterable, Identifiable {
     case exact, similar
     var id: String { rawValue }
-    var title: String { self == .exact ? "Idénticos" : "Fotos parecidas" }
+    var title: String { self == .exact ? String(localized: "Idénticos") : String(localized: "Fotos parecidas") }
 }
 
 // MARK: - Barra lateral
@@ -74,7 +74,7 @@ struct SidebarView: View {
         model.state == .scanning || model.isTrashing || similar.state == .scanning || similar.isTrashing
     }
 
-    private let sizeOptions: [(String, Int64)] = [
+    private let sizeOptions: [(LocalizedStringKey, Int64)] = [
         ("Todos", 1), ("100 KB", 100 << 10), ("1 MB", 1 << 20), ("10 MB", 10 << 20), ("100 MB", 100 << 20),
     ]
 
@@ -132,7 +132,7 @@ struct SidebarView: View {
                 .pickerStyle(.radioGroup)
                 if model.rule == .preferredFolder {
                     HStack {
-                        Text(model.preferredFolder.map { Format.path($0.path) } ?? "Ninguna elegida")
+                        Text(model.preferredFolder.map { Format.path($0.path) } ?? String(localized: "Ninguna elegida"))
                             .lineLimit(1).truncationMode(.middle)
                             .foregroundStyle(model.preferredFolder == nil ? .secondary : .primary)
                         Spacer()
@@ -188,8 +188,8 @@ struct SidebarView: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Añadir"
-        panel.message = "Elige las carpetas o discos donde buscar duplicados."
+        panel.prompt = String(localized: "Añadir")
+        panel.message = String(localized: "Elige las carpetas o discos donde buscar duplicados.")
         if panel.runModal() == .OK { model.add(panel.urls) }
     }
 
@@ -197,8 +197,8 @@ struct SidebarView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Elegir"
-        panel.message = "Si un duplicado está en esta carpeta, se queda ese."
+        panel.prompt = String(localized: "Elegir")
+        panel.message = String(localized: "Si un duplicado está en esta carpeta, se queda ese.")
         panel.directoryURL = model.folders.first
         if panel.runModal() == .OK { model.preferredFolder = panel.url }
     }
@@ -227,10 +227,10 @@ struct ScanningView: View {
             if let p, p.total > 0 {
                 ProgressView(value: Double(p.processed), total: Double(p.total))
                     .frame(maxWidth: 420)
-                Text("\(p.phase.rawValue): \(p.processed) de \(p.total)")
+                Text("\(p.phase.title): \(p.processed) de \(p.total)")
             } else {
                 ProgressView().controlSize(.large)
-                Text(p.map { "\($0.phase.rawValue): \($0.processed) archivos" } ?? "Empezando…")
+                if let p { Text("\(p.phase.title): \(p.processed) archivos") } else { Text("Empezando…") }
             }
             Text(p?.currentPath.map(Format.path) ?? " ")
                 .font(.caption).foregroundStyle(.secondary)
@@ -319,15 +319,17 @@ struct SummaryBar: View {
 
     private func notice(photoLibs: Int, errors: Int) -> String {
         var parts: [String] = []
-        if photoLibs > 0 { parts.append(photoLibs == 1 ? "1 fototeca excluida" : "\(photoLibs) fototecas excluidas") }
-        if errors > 0 { parts.append(errors == 1 ? "1 sin leer" : "\(errors) sin leer") }
+        if photoLibs > 0 {
+            parts.append(photoLibs == 1 ? String(localized: "1 fototeca excluida") : String(localized: "\(photoLibs) fototecas excluidas"))
+        }
+        if errors > 0 { parts.append(String(localized: "\(errors) sin leer")) }
         return parts.joined(separator: " · ")
     }
 }
 
 struct Stat: View {
     let value: String
-    let label: String
+    let label: LocalizedStringKey
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(value).font(.title3.weight(.semibold)).monospacedDigit()
@@ -457,7 +459,7 @@ struct FileRow: View {
 }
 
 struct Badge: View {
-    let text: String
+    let text: LocalizedStringKey
     let color: Color
     var body: some View {
         Text(text)

@@ -38,25 +38,25 @@ public struct SimilarRemover: Sendable {
                   item.toTrash.allSatisfy({ members.contains($0.id) })
             else {
                 failures.append(ScanError(path: keeper.id,
-                                          message: "Plan incoherente (la que se queda está marcada o hay fotos de otro grupo); no se ha movido nada de este grupo."))
+                                          message: String(localized: "Plan incoherente (la que se queda está marcada o hay fotos de otro grupo); no se ha movido nada de este grupo.")))
                 continue
             }
             // La que se queda: igual que en el análisis.
             guard Self.isIntact(keeper) else {
                 failures.append(ScanError(path: keeper.id,
-                                          message: "La foto que se queda ya no está o ha cambiado; no se ha movido nada de este grupo."))
+                                          message: String(localized: "La foto que se queda ya no está o ha cambiado; no se ha movido nada de este grupo.")))
                 continue
             }
             var moved: [TrashEntry] = []
             for photo in item.toTrash {
                 if Task.isCancelled { break }
                 guard Self.isIntact(photo), let hash = photo.sha256 else {
-                    failures.append(ScanError(path: photo.id, message: "Ha cambiado o ya no está desde el análisis; no se ha movido."))
+                    failures.append(ScanError(path: photo.id, message: String(localized: "Ha cambiado o ya no está desde el análisis; no se ha movido.")))
                     continue
                 }
                 guard DuplicateRemover.isUnchanged(keeper.record) else {
                     failures.append(ScanError(path: keeper.id,
-                                              message: "La foto que se queda ha cambiado durante el movimiento; se ha parado este grupo."))
+                                              message: String(localized: "La foto que se queda ha cambiado durante el movimiento; se ha parado este grupo.")))
                     break
                 }
                 do {
@@ -81,7 +81,7 @@ public struct SimilarRemover: Sendable {
                 }
             } catch {
                 failures.append(ScanError(path: log.fileURL.path,
-                                          message: "No se pudo guardar el registro: \(error.localizedDescription). Se ha parado para no mover nada sin poder deshacerlo."))
+                                          message: String(localized: "No se pudo guardar el registro: \(error.localizedDescription). Se ha parado para no mover nada sin poder deshacerlo.")))
                 break groups
             }
         }

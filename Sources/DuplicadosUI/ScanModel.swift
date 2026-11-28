@@ -9,9 +9,9 @@ public enum KeeperRule: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
-        case .oldest: "El más antiguo"
-        case .shortestPath: "El de ruta más corta"
-        case .preferredFolder: "El de una carpeta concreta"
+        case .oldest: String(localized: "El más antiguo")
+        case .shortestPath: String(localized: "El de ruta más corta")
+        case .preferredFolder: String(localized: "El de una carpeta concreta")
         }
     }
 }
