@@ -15,6 +15,26 @@ struct SlowTrasher: Trasher {
     }
 }
 
+/// Papelera falsa con «compuerta»: tras mover el primer archivo avisa y se queda parada hasta que la
+/// prueba la suelta. Así se puede cancelar exactamente entre el primer archivo y el segundo, sin tiempos.
+final class GateTrasher: Trasher, @unchecked Sendable {
+    let inner: FolderTrasher
+    let firstMoved = DispatchSemaphore(value: 0)
+    let release = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var calls = 0
+    init(folder: URL) { inner = FolderTrasher(folder: folder) }
+    func trash(_ url: URL) throws -> URL {
+        let moved = try inner.trash(url)
+        let isFirst = lock.withLock { calls += 1; return calls == 1 }
+        if isFirst {
+            firstMoved.signal()
+            release.wait()
+        }
+        return moved
+    }
+}
+
 @MainActor @Suite struct RevisionModelTests {
     final class Env {
         let root: URL
@@ -32,9 +52,12 @@ struct SlowTrasher: Trasher {
     }
 
     func model(_ env: Env, delay: TimeInterval) async -> ScanModel {
-        let remover = DuplicateRemover(
-            trasher: SlowTrasher(inner: FolderTrasher(folder: env.root.appendingPathComponent("papelera")), delay: delay),
-            log: TrashLog(fileURL: env.root.appendingPathComponent("registro.json")))
+        await model(env, trasher: SlowTrasher(inner: FolderTrasher(folder: env.root.appendingPathComponent("papelera")), delay: delay))
+    }
+
+    func model(_ env: Env, trasher: any Trasher) async -> ScanModel {
+        let remover = DuplicateRemover(trasher: trasher,
+                                       log: TrashLog(fileURL: env.root.appendingPathComponent("registro.json")))
         let m = ScanModel(remover: remover)
         m.add([env.root.appendingPathComponent("a"), env.root.appendingPathComponent("b")])
         m.rule = .shortestPath
@@ -66,10 +89,15 @@ struct SlowTrasher: Trasher {
 
     @Test func cancelarElMovimientoParaEntreArchivos() async throws {
         let env = try Env()
-        let m = await model(env, delay: 0.4)
+        let gate = GateTrasher(folder: env.root.appendingPathComponent("papelera"))
+        let m = await model(env, trasher: gate)
         m.startTrash()
-        await until { !env.exists("b/dos.txt") || !env.exists("b/uno.txt") }
+        // Espera fuera del hilo principal a que se mueva el primer archivo; la Papelera queda parada.
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { gate.firstMoved.wait(); c.resume() }
+        }
         m.cancelTrash()
+        gate.release.signal()
         await m.waitForTrash()
         let moved = [env.exists("b/dos.txt"), env.exists("b/uno.txt")].filter { !$0 }.count
         #expect(moved == 1)
