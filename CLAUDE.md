@@ -95,6 +95,9 @@ Distancias de Vision medidas en macOS 27.2 con 24 fotos reales de catálogo (`Si
 - App: `./scripts/bundle.sh` → `build/Duplicados.app`.
   - `UNIVERSAL=1` para Intel y Apple Silicon.
   - `VERSION=x.y.z` para la versión.
+- Instalar desde el código (sin aviso de Gatekeeper): `./scripts/instalar.sh`. Compila, y copia la app a
+  /Applications, o a ~/Applications si no hay permiso. `PRUEBAS=1` pasa las pruebas antes y
+  `DESTINO=carpeta` cambia el destino. Si la app está abierta, se para.
 - Abrir con carpetas: `open build/Duplicados.app --args ~/Pictures`
 - CLI: `swift build -c release && .build/release/duplicados ~/Downloads --min 1M`
 - Icono: `xcrun swift tools/make-icon.swift Resources`

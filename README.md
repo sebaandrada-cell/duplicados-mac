@@ -28,26 +28,59 @@ Funciona sin conexión: no sube nada a ningún sitio, no tiene cuentas, anuncios
 
 Aun así, ten una copia de seguridad. El software se ofrece tal cual, sin garantía (ver [LICENSE](LICENSE)).
 
-## Descargar
+## Instalar
+
+Funciona en macOS 15 o posterior, en Macs con Apple Silicon e Intel. Hay dos formas, las dos gratis.
+
+### Opción A: descargar la app
 
 1. Ve a [Releases](../../releases) y descarga `Duplicados-vX.Y.Z.zip`.
 2. Descomprímelo y arrastra **Duplicados** a Aplicaciones.
-3. La primera vez, macOS dirá que no puede comprobar el desarrollador. La app no está firmada con una cuenta de pago de Apple. Para abrirla:
-   - Intenta abrirla una vez y cierra el aviso.
-   - Ve a **Ajustes del Sistema → Privacidad y seguridad**, baja hasta el mensaje sobre Duplicados y pulsa **Abrir igualmente**.
+3. Ábrela. macOS dirá que no puede comprobar el desarrollador y no la abrirá. Es normal: es un proyecto gratuito y no paga la cuota anual de Apple para firmar apps. Para abrirla:
+   1. Pulsa **Hecho** en el aviso (no «Trasladar a la Papelera»).
+   2. Abre **Ajustes del Sistema → Privacidad y seguridad**.
+   3. Baja hasta la sección **Seguridad**. Verás «Se ha bloqueado el uso de "Duplicados"…». Pulsa **Abrir igualmente**.
+   4. Confirma con tu contraseña o Touch ID y vuelve a pulsar **Abrir igualmente**.
+
+   Solo se hace una vez. Las siguientes se abre con doble clic. Si el botón no aparece, abre la app otra vez y vuelve a Ajustes: el mensaje dura una hora.
+
+   Si te manejas con la Terminal, puedes quitar la marca de descarga directamente:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Duplicados.app
+   ```
+
 4. La primera vez que busques en Escritorio, Documentos, Descargas o un disco externo, macOS te pedirá permiso. Mientras el aviso esté abierto, la búsqueda espera.
 
-Si prefieres no fiarte del binario, compílalo tú (abajo). Cada versión publica también su SHA-256.
-
-Funciona en macOS 15 o posterior, en Macs con Apple Silicon e Intel.
-
-## Compilar
-
-Necesitas Xcode (gratis en la Mac App Store).
+Cada versión publica también su SHA-256 para que puedas comprobar el zip:
 
 ```bash
-git clone https://github.com/sebaandrada-cell/duplicados-mac.git
-cd duplicados-mac
+shasum -a 256 ~/Downloads/Duplicados-vX.Y.Z.zip
+```
+
+### Opción B: compilarla en tu Mac, sin aviso
+
+Una app compilada en tu propio Mac no lleva la marca de «descargada de internet», así que se abre sin el aviso. También es la forma de no tener que fiarte de un binario ajeno. Necesitas **Xcode** (gratis en la Mac App Store, unos 10 GB). Ábrelo una vez para que termine de instalarse.
+
+```bash
+git clone https://github.com/sebaandrada-cell/duplicados-mac.git ~/duplicados-mac
+```
+
+```bash
+~/duplicados-mac/scripts/instalar.sh
+```
+
+Compila la app (unos minutos la primera vez) y la deja en Aplicaciones. Para pasar también las pruebas: `PRUEBAS=1 ~/duplicados-mac/scripts/instalar.sh`.
+
+Para actualizar a una versión nueva:
+
+```bash
+git -C ~/duplicados-mac pull && ~/duplicados-mac/scripts/instalar.sh
+```
+
+## Compilar para desarrollar
+
+```bash
 ./scripts/test.sh
 ./scripts/bundle.sh
 open build/Duplicados.app
@@ -93,7 +126,9 @@ Los issues y pull requests son bienvenidos. Si tocas la parte que mueve o restau
 - Re-reads the file you keep and each copy right before moving anything.
 - Skips Photos libraries, app bundles, other packages and system folders. Hard links and APFS clones are not counted as reclaimable space.
 
-**Download:** grab the zip from [Releases](../../releases). The app is not notarized, so the first time go to *System Settings → Privacy & Security* and click *Open Anyway*. Or build it yourself with Xcode: `./scripts/test.sh` and `./scripts/bundle.sh`.
+**Download:** grab the zip from [Releases](../../releases). The app is free and not notarized, so the first time macOS blocks it: go to *System Settings → Privacy & Security*, scroll to *Security* and click *Open Anyway* (or run `xattr -dr com.apple.quarantine /Applications/Duplicados.app`).
+
+**Build it yourself, no warning:** with Xcode installed, `git clone https://github.com/sebaandrada-cell/duplicados-mac.git ~/duplicados-mac && ~/duplicados-mac/scripts/instalar.sh` builds the app locally and copies it to Applications. Locally built apps are not quarantined, so they open without the Gatekeeper prompt.
 
 Requires macOS 15 or later, Apple Silicon or Intel. The interface is in Spanish.
 
