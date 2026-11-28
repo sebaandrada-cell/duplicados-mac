@@ -161,12 +161,19 @@ public enum SimilarKeeperRule: String, Sendable, CaseIterable, Identifiable {
     }
 }
 
-public enum SimilarPhase: String, Sendable {
-    case listing = "Buscando fotos"
-    case reading = "Leyendo medidas y fechas"
-    case analyzing = "Analizando fotos"
-    case comparing = "Comparando"
-    case verifying = "Preparando la verificación"
+public enum SimilarPhase: Sendable {
+    case listing, reading, analyzing, comparing, verifying
+
+    /// Nombre para la interfaz, traducido (Localizable.strings de la app).
+    public var title: String {
+        switch self {
+        case .listing: String(localized: "Buscando fotos")
+        case .reading: String(localized: "Leyendo medidas y fechas")
+        case .analyzing: String(localized: "Analizando fotos")
+        case .comparing: String(localized: "Comparando")
+        case .verifying: String(localized: "Preparando la verificación")
+        }
+    }
 }
 
 public struct SimilarProgress: Sendable {
@@ -201,7 +208,7 @@ public struct SimilarPhotoFinder<Analyzer: PhotoAnalyzing>: Sendable {
         for (i, file) in files.enumerated() {
             try Task.checkCancellation()
             do { infos.append((file, try analyzer.info(for: file.url))) }
-            catch { unreadable.append(ScanError(path: file.path, message: "No se puede leer como imagen.")) }
+            catch { unreadable.append(ScanError(path: file.path, message: String(localized: "No se puede leer como imagen."))) }
             if i % 100 == 0 { progress(SimilarProgress(phase: .reading, processed: i, total: files.count)) }
         }
 
@@ -307,7 +314,7 @@ public struct SimilarPhotoFinder<Analyzer: PhotoAnalyzing>: Sendable {
             var done = 0
             while let (path, print) = try await group.next() {
                 if let print { prints[path] = print }
-                else { unreadable.append(ScanError(path: path, message: "No se pudo analizar la imagen.")) }
+                else { unreadable.append(ScanError(path: path, message: String(localized: "No se pudo analizar la imagen."))) }
                 done += 1
                 if done % 20 == 0 || done == paths.count {
                     progress(SimilarProgress(phase: .analyzing, processed: done, total: paths.count))

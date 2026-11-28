@@ -13,7 +13,7 @@ public struct SystemTrasher: Trasher {
         var result: NSURL?
         try FileManager.default.trashItem(at: url, resultingItemURL: &result)
         guard let moved = result as URL? else {
-            throw CocoaError(.fileWriteUnknown, userInfo: [NSLocalizedDescriptionKey: "La Papelera no devolvió la nueva ruta"])
+            throw CocoaError(.fileWriteUnknown, userInfo: [NSLocalizedDescriptionKey: String(localized: "La Papelera no devolvió la nueva ruta")])
         }
         return moved
     }
@@ -110,7 +110,7 @@ public struct TrashLog: Sendable {
             let backup = fileURL.deletingLastPathComponent()
                 .appendingPathComponent("\(fileURL.lastPathComponent).dañado-\(stamp)-\(UUID().uuidString.prefix(6))")
             try FileManager.default.moveItem(at: fileURL, to: backup)
-            notice = "El registro estaba dañado; se ha guardado aparte en \(backup.path) y se ha empezado uno nuevo."
+            notice = String(localized: "El registro estaba dañado; se ha guardado aparte en \(backup.path) y se ha empezado uno nuevo.")
             batches = []
         }
         change(&batches)
@@ -141,7 +141,7 @@ public struct DuplicateRemover: Sendable {
                   Self.isUnchanged(keeper)
             else {
                 failures.append(ScanError(path: keeper.path,
-                                          message: "El archivo que se queda ya no está o ha cambiado; no se ha movido nada de este grupo."))
+                                          message: String(localized: "El archivo que se queda ya no está o ha cambiado; no se ha movido nada de este grupo.")))
                 continue
             }
             let keeperID = PhysicalID(keeper)
@@ -156,13 +156,13 @@ public struct DuplicateRemover: Sendable {
                       Snapshot(path: file.path) == before
                 else {
                     failures.append(ScanError(path: file.path,
-                                              message: "Ha cambiado o ya no está desde la búsqueda; no se ha movido."))
+                                              message: String(localized: "Ha cambiado o ya no está desde la búsqueda; no se ha movido.")))
                     continue
                 }
                 // 3. Justo antes de mover: el que se queda sigue ahí. Si no, se para el grupo.
                 guard Self.isUnchanged(keeper) else {
                     failures.append(ScanError(path: keeper.path,
-                                              message: "El archivo que se queda ha cambiado durante el movimiento; se ha parado este grupo."))
+                                              message: String(localized: "El archivo que se queda ha cambiado durante el movimiento; se ha parado este grupo.")))
                     break
                 }
                 do {
@@ -188,7 +188,7 @@ public struct DuplicateRemover: Sendable {
                 }
             } catch {
                 failures.append(ScanError(path: log.fileURL.path,
-                                          message: "No se pudo guardar el registro: \(error.localizedDescription). Se ha parado para no mover nada sin poder deshacerlo; lo ya movido está en la Papelera."))
+                                          message: String(localized: "No se pudo guardar el registro: \(error.localizedDescription). Se ha parado para no mover nada sin poder deshacerlo; lo ya movido está en la Papelera.")))
                 break groups
             }
         }
@@ -204,7 +204,7 @@ public struct DuplicateRemover: Sendable {
             let notice = try log.update { batches in
                 guard let b = batches.firstIndex(where: { $0.id == batchID }) else {
                     failures.append(ScanError(path: log.fileURL.path,
-                                              message: "Ese movimiento no está en el registro; no se ha restaurado nada."))
+                                              message: String(localized: "Ese movimiento no está en el registro; no se ha restaurado nada.")))
                     return
                 }
                 for i in batches[b].entries.indices where !batches[b].entries[i].restored {
@@ -212,11 +212,11 @@ public struct DuplicateRemover: Sendable {
                     let original = URL(fileURLWithPath: entry.originalPath)
                     if Snapshot(path: entry.originalPath, followRegularOnly: false) != nil {
                         failures.append(ScanError(path: entry.originalPath,
-                                                  message: "Ya hay un archivo con ese nombre; el de la Papelera se queda allí."))
+                                                  message: String(localized: "Ya hay un archivo con ese nombre; el de la Papelera se queda allí.")))
                         continue
                     }
                     guard let inTrash = Snapshot(path: entry.trashedPath) else {
-                        failures.append(ScanError(path: entry.originalPath, message: "Ya no está en la Papelera."))
+                        failures.append(ScanError(path: entry.originalPath, message: String(localized: "Ya no está en la Papelera.")))
                         continue
                     }
                     // Lo que hay en la Papelera tiene que ser lo que se movió (otro archivo puede ocupar esa ruta).
@@ -224,7 +224,7 @@ public struct DuplicateRemover: Sendable {
                           (try? FileHasher.sha256(of: URL(fileURLWithPath: entry.trashedPath))) == entry.hash
                     else {
                         failures.append(ScanError(path: entry.originalPath,
-                                                  message: "El archivo de la Papelera no es el que se movió; no se ha restaurado."))
+                                                  message: String(localized: "El archivo de la Papelera no es el que se movió; no se ha restaurado.")))
                         continue
                     }
                     do {
@@ -238,7 +238,7 @@ public struct DuplicateRemover: Sendable {
             }
             if let notice { failures.append(ScanError(path: log.fileURL.path, message: notice)) }
         } catch {
-            failures.append(ScanError(path: log.fileURL.path, message: "No se pudo actualizar el registro: \(error.localizedDescription)"))
+            failures.append(ScanError(path: log.fileURL.path, message: String(localized: "No se pudo actualizar el registro: \(error.localizedDescription)")))
         }
         return failures
     }

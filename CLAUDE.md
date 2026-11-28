@@ -104,7 +104,15 @@ Distancias de Vision medidas en macOS 27.2 con 24 fotos reales de catálogo (`Si
 
 ## Cómo se trabaja
 
-- Castellano en código, comentarios, interfaz y commits.
+- Castellano en código, comentarios y commits. La interfaz sale en inglés por defecto y en español si el Mac
+  está en español (`CFBundleDevelopmentRegion` = en, `en.lproj` y `es.lproj` en la app).
+- Traducciones: las claves son el texto en español del código. El inglés va en `tools/traducciones_en.py`;
+  `python3 tools/traducciones_en.py` genera `Resources/en.lproj` y `es.lproj`. `./scripts/comprobar-traducciones.sh`
+  (también en el CI) compila con `-emit-localized-strings` y falla si falta o sobra algún texto.
+- No insertar palabras en español dentro de una frase traducible (`"\(n) \(n == 1 ? "archivo" : "archivos")"`):
+  escribir la frase entera en cada caso. Los `String` que se enseñan usan `String(localized:)`; los parámetros
+  de texto de las vistas, `LocalizedStringKey`. La CLI sigue solo en español.
+- README en inglés (`README.md`) y en español (`README.es.md`): cambiar los dos a la vez.
 - Primero la prueba que falla, después el código. Las pruebas que mueven archivos usan una Papelera falsa
   (`FolderTrasher`, `GateTrasher`) en una carpeta temporal; nunca la Papelera real.
 - Sin pruebas que dependan de tiempos: usar compuertas (semáforos) en vez de esperas.

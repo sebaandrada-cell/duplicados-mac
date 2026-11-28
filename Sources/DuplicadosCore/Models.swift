@@ -82,11 +82,18 @@ struct PhysicalID: Hashable {
 }
 
 /// Progreso del escaneo, para la interfaz o la terminal.
-public enum ScanPhase: String, Sendable {
-    case listing = "Listando archivos"
-    case partialHash = "Comparando inicios"
-    case fullHash = "Comparando contenido completo"
-    case done = "Terminado"
+public enum ScanPhase: Sendable {
+    case listing, partialHash, fullHash, done
+
+    /// Nombre para la interfaz, traducido (Localizable.strings de la app).
+    public var title: String {
+        switch self {
+        case .listing: String(localized: "Listando archivos")
+        case .partialHash: String(localized: "Comparando inicios")
+        case .fullHash: String(localized: "Comparando contenido completo")
+        case .done: String(localized: "Terminado")
+        }
+    }
 }
 
 public struct ScanProgress: Sendable {

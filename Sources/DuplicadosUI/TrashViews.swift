@@ -17,7 +17,9 @@ struct TrashBar: View {
             } else if model.trashCount == 0 {
                 Text("Nada que mover").foregroundStyle(.secondary)
             } else {
-                Text("Se moverán \(model.trashCount) \(model.trashCount == 1 ? "archivo" : "archivos") · \(Format.bytes(model.trashBytes))")
+                (model.trashCount == 1
+                    ? Text("Se moverá 1 archivo · \(Format.bytes(model.trashBytes))")
+                    : Text("Se moverán \(model.trashCount) archivos · \(Format.bytes(model.trashBytes))"))
                     .monospacedDigit()
             }
             Spacer()
@@ -33,7 +35,7 @@ struct TrashBar: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .confirmationDialog(
-            "¿Mover \(model.trashCount) \(model.trashCount == 1 ? "archivo" : "archivos") a la Papelera?",
+            model.trashCount == 1 ? Text("¿Mover 1 archivo a la Papelera?") : Text("¿Mover \(model.trashCount) archivos a la Papelera?"),
             isPresented: $confirming
         ) {
             Button("Mover a la Papelera", role: .destructive) {
@@ -44,9 +46,10 @@ struct TrashBar: View {
             Text("""
             Se quedan los marcados con ✓ y los grupos con «No tocar». Antes de mover cada archivo se comprueba \
             que sigue siendo idéntico al que se queda. Podrás deshacerlo o restaurarlo desde el Historial. \
-            Ocuparán espacio hasta que vacíes la Papelera (\(Format.bytes(model.trashBytes))).\(model.trashTouchesCloud
-                ? "\n\nAtención: hay archivos en iCloud Drive u otra carpeta sincronizada. Al moverlos se quitan también de tus otros dispositivos." : "")
-            """)
+            Ocuparán espacio hasta que vacíes la Papelera (\(Format.bytes(model.trashBytes))).
+            """) + (model.trashTouchesCloud
+                ? Text("\n\nAtención: hay archivos en iCloud Drive u otra carpeta sincronizada. Al moverlos se quitan también de tus otros dispositivos.")
+                : Text(verbatim: ""))
         }
     }
 }
@@ -60,11 +63,15 @@ struct TrashBanner: View {
         HStack(spacing: 10) {
             if let batch = model.lastBatch {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                Text("\(batch.entries.count) \(batch.entries.count == 1 ? "archivo movido" : "archivos movidos") a la Papelera (\(Format.bytes(batch.freedBytes))). El espacio se libera al vaciarla.")
+                (batch.entries.count == 1
+                    ? Text("1 archivo movido a la Papelera (\(Format.bytes(batch.freedBytes))). El espacio se libera al vaciarla.")
+                    : Text("\(batch.entries.count) archivos movidos a la Papelera (\(Format.bytes(batch.freedBytes))). El espacio se libera al vaciarla."))
                     .lineLimit(2)
             } else if let n = model.restoredCount, n > 0 {
                 Image(systemName: "arrow.uturn.backward.circle.fill").foregroundStyle(.blue)
-                Text("\(n) \(n == 1 ? "archivo devuelto" : "archivos devueltos") a su carpeta. Vuelve a buscar para verlos en la lista.")
+                n == 1
+                    ? Text("1 archivo devuelto a su carpeta. Vuelve a buscar para verlo en la lista.")
+                    : Text("\(n) archivos devueltos a su carpeta. Vuelve a buscar para verlos en la lista.")
             } else {
                 Image(systemName: "info.circle").foregroundStyle(.secondary)
                 Text("No se ha movido ni restaurado nada.")
@@ -89,7 +96,7 @@ struct TrashBanner: View {
 }
 
 struct FailuresList: View {
-    let title: String
+    let title: LocalizedStringKey
     let failures: [ScanError]
     var body: some View {
         ScrollView {
@@ -150,7 +157,8 @@ struct HistoryView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(batch.date.formatted(date: .abbreviated, time: .shortened))
-                                    Text("\(batch.entries.count) archivos · \(Format.bytes(batch.entries.reduce(0) { $0 + $1.freed }))")
+                                    let freed = Format.bytes(batch.entries.reduce(0) { $0 + $1.freed })
+                                    (batch.entries.count == 1 ? Text("1 archivo · \(freed)") : Text("\(batch.entries.count) archivos · \(freed)"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()

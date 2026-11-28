@@ -4,9 +4,9 @@ name: pruebas
 on:
   push:
     branches: [main]
-    paths: ["Sources/**", "Tests/**", "Package.swift", "scripts/**", ".github/workflows/tests.yml"]
+    paths: ["Sources/**", "Tests/**", "Package.swift", "scripts/**", "tools/**", "Resources/**", ".github/workflows/tests.yml"]
   pull_request:
-    paths: ["Sources/**", "Tests/**", "Package.swift", "scripts/**", ".github/workflows/tests.yml"]
+    paths: ["Sources/**", "Tests/**", "Package.swift", "scripts/**", "tools/**", "Resources/**", ".github/workflows/tests.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,5 +30,7 @@ jobs:
           swift --version
       - name: Pruebas
         run: ./scripts/test.sh
+      - name: Traducciones completas
+        run: ./scripts/comprobar-traducciones.sh
       - name: Compilar la app (Apple Silicon e Intel)
         run: UNIVERSAL=1 ./scripts/bundle.sh
