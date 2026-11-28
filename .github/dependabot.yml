@@ -1,0 +1,8 @@
+# El paquete Swift no tiene dependencias externas; Dependabot vigila las acciones de GitHub.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

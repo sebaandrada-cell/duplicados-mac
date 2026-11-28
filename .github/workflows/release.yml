@@ -1,0 +1,50 @@
+name: publicar
+
+# Al subir una etiqueta vX.Y.Z: pruebas, app universal con firma ad hoc, zip y SHA-256 en Releases.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write   # crear la Release y subir el zip
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pruebas
+        run: ./scripts/test.sh
+      - name: Crear la app
+        run: UNIVERSAL=1 VERSION="${GITHUB_REF_NAME#v}" BUILD_NUMBER="${GITHUB_RUN_NUMBER}" ./scripts/bundle.sh
+      - name: Empaquetar
+        run: |
+          cd build
+          ZIP="Duplicados-${GITHUB_REF_NAME}.zip"
+          ditto -c -k --sequesterRsrc --keepParent Duplicados.app "$ZIP"
+          shasum -a 256 "$ZIP" > "$ZIP.sha256"
+          cat "$ZIP.sha256"
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notas.md <<NOTAS
+          Descarga \`Duplicados-${GITHUB_REF_NAME}.zip\`, descomprímelo y arrastra la app a Aplicaciones.
+
+          La app no está notarizada por Apple. La primera vez: intenta abrirla, cierra el aviso y ve a
+          **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**.
+
+          SHA-256: \`$(cut -d' ' -f1 "build/Duplicados-${GITHUB_REF_NAME}.zip.sha256")\`
+
+          macOS 15 o posterior · Apple Silicon e Intel.
+          NOTAS
+          gh release create "$GITHUB_REF_NAME" \
+            "build/Duplicados-${GITHUB_REF_NAME}.zip" "build/Duplicados-${GITHUB_REF_NAME}.zip.sha256" \
+            --title "Duplicados ${GITHUB_REF_NAME}" --notes-file notas.md --verify-tag
