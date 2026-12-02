@@ -6,9 +6,9 @@ Licencia MIT. Repo público: https://github.com/sebaandrada-cell/duplicados-mac
 
 Este archivo es el estado del proyecto. Es público: no pongas rutas de tu Mac, emails, claves ni nada personal.
 
-## Estado (28/11/2026)
+## Estado (02/12/2026)
 
-- Versión publicada: **v0.4.0** (Releases). App universal (Apple Silicon e Intel), macOS 15 o posterior,
+- Versión publicada: **v0.5.0** (Releases). App universal (Apple Silicon e Intel), macOS 15 o posterior,
   firma ad hoc, sin notarizar.
 - Hecho:
   - Duplicados idénticos: tamaño → SHA-256 de los primeros 64 KB → SHA-256 completo.
@@ -16,8 +16,12 @@ Este archivo es el estado del proyecto. Es público: no pongas rutas de tu Mac, 
   - Papelera con verificación, registro, Deshacer e Historial.
   - Herramienta de terminal de solo lectura.
   - Icono propio.
+  - Interfaz en inglés por defecto y en español como opción (v0.5.0). Revisada en pantalla en inglés.
+  - Instalación desde el código con `scripts/instalar.sh`.
 - Pendiente o sin probar:
   - Pestaña «Fotos parecidas» con fotos reales del usuario, en pantalla.
+  - La ventana en español en la v0.5.0 (los textos se han comprobado cargándolos desde la app, no en pantalla).
+  - `instalar.sh` instalando de verdad en /Applications y desde un clon limpio en otro Mac.
   - Carpetas con miles de fotos, RAW de cámaras reales, iCloud Drive y discos externos.
   - Aviso de Gatekeeper al abrir la app descargada con el navegador, en macOS 27.
   - Rutas escritas a mano con otras mayúsculas (CLI).
