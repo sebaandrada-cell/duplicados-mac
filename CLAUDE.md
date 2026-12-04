@@ -133,3 +133,13 @@ Distancias de Vision medidas en macOS 27.2 con 24 fotos reales de catálogo (`Si
 - Dependabot actualiza las acciones (fijadas por hash). Escaneo de secretos y protección de envío activados.
   `main` no se puede borrar ni reescribir.
 - Publicar una versión: con `main` al día y en verde, `git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z`.
+- Si GitHub cancela la publicación (pasó con la v0.5.1: «not acquired by Runner», sin máquinas macOS libres),
+  relanzarla con `gh workflow run release.yml -f etiqueta=vX.Y.Z` o desde Actions → publicar → Run workflow.
+  Si la versión ya existe en Releases, el workflow para sin tocarla.
+- Si GitHub tampoco tiene máquinas, publicar a mano desde el Mac:
+  1. `./scripts/test.sh`
+  2. `UNIVERSAL=1 VERSION=X.Y.Z ./scripts/bundle.sh`
+  3. Comprimir con `ditto` y calcular el SHA-256.
+  4. `gh release create vX.Y.Z … --verify-tag`.
+
+  El zip, una vez publicado, no se rehace: cada compresión da otro SHA-256.
